@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>🎴 UNO — Sharq Gozali | Mukammal versiya</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0b3b1f, #052010);
+            font-family: 'Segoe UI', 'Poppins', system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Asosiy konteyner */
+        .game-wrapper {
+            max-width: 1400px;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.35);
+            border-radius: 80px;
+            padding: 20px;
+            backdrop-filter: blur(4px);
+            box-shadow: 0 25px 45px rgba(0,0,0,0.5);
+        }
+
+        .game-board {
+            background: #1f6d3c;
+            border-radius: 65px;
+            padding: 25px;
+            box-shadow: inset 0 0 20px #0e4524, 0 20px 35px black;
+        }
+
+        /* Sarlavha */
+        .title {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: bold;
+            background: #f3c26b;
+            display: inline-block;
+            width: 100%;
+            padding: 12px;
+            border-radius: 60px;
+            margin-bottom: 25px;
+            color: #2c1e0f;
+            letter-spacing: 2px;
+            box-shadow: 0 6px 0 #aa6f20;
+        }
+
+        /* Ikki asosiy qator */
+        .players-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 25px;
+        }
+
+        /* Bot va Player kartalari maydoni */
+        .card-panel {
+            background: #eedbae;
+            border-radius: 45px;
+            padding: 20px;
+            flex: 1;
+            min-width: 260px;
+            box-shadow: inset 0 1px 4px #fff3cf, 0 10px 20px rgba(0,0,0,0.3);
+        }
+
+        .panel-title {
+            font-size: 1.6rem;
+            font-weight: bold;
+            background: #2c2c2c;
+            display: inline-block;
+            padding: 5px 25px;
+            border-radius: 40px;
+            color: #ffdd99;
+            margin-bottom: 18px;
+        }
+
+        .cards-container {
+            min-height: 150px;
+            background: #c9af7b;
+            border-radius: 35px;
+            padding: 15px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            transition: all 0.2s;
+        }
+
+        /* Karta stil */
+        .card {
+            width: 85px;
+            height: 120px;
+            background: white;
+            border-radius: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 2rem;
+            box-shadow: -3px 3px 8px rgba(0,0,0,0.4);
+            transition: 0.12s linear;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .card:hover {
+            transform: translateY(-12px);
+        }
+
+        /* Rangli kartalar */
+        .red { background: #e34234; color: white; border-bottom: 5px solid #a1231a; }
+        .green { background: #3cac3c; color: white; border-bottom: 5px solid #1c6b1c; }
+        .blue { background: #3a6ea5; color: white; border-bottom: 5px solid #1e3f60; }
+        .yellow { background: #f4d03f; color: #2c2c2c; border-bottom: 5px solid #b67f1a; }
+        .wild { background: linear-gradient(135deg, #2b2b2b, #141414); color: gold; border: 2px solid gold; }
+
+        /* Ochiq karta stoli */
+        .center-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-width: 240px;
+        }
+
+        .open-card-container {
+            background: #e2c28b;
+            padding: 15px;
+            border-radius: 40px;
+            text-align: center;
+            box-shadow: 0 8px 18px black;
+        }
+
+        .open-card-label {
+            font-weight: bold;
+            margin-bottom: 12px;
+            font-size: 1.3rem;
+            background: #2c2c2c;
+            display: inline-block;
+            padding: 4px 20px;
+            border-radius: 30px;
+            color: #ffd966;
+        }
+
+        /* Tugmalar */
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 25px 0 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: #f5a623;
+            border: none;
+            padding: 12px 28px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.08s linear;
+            box-shadow: 0 5px 0 #b4621a;
+            font-family: inherit;
+        }
+
+        .btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #b4621a;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            transform: none;
+            cursor: not-allowed;
+        }
+
+        .message-area {
+            background: #000000aa;
+            border-radius: 40px;
+            padding: 14px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #fff0bc;
+            margin-top: 15px;
+            backdrop-filter: blur(5px);
+        }
+
+        @media (max-width: 850px) {
+            .card { width: 65px; height: 90px; font-size: 1.3rem; }
+            .panel-title { font-size: 1.2rem; }
+            .title { font-size: 1.3rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-wrapper">
+    <div class="game-board">
+        <div class="title">🎴 SHARQ GOZALI UNO 🎴</div>
+
+        <div class="players-row">
+            <!-- KOMPYUTER -->
+            <div class="card-panel">
+                <div class="panel-title">🤖 KOMPYUTER</div>
+                <div class="cards-container" id="botCardsArea">
+                    <!-- back cards -->
+                </div>
+                <div style="text-align:center; margin-top:12px;">📦 <span id="botCardCount">7</span> ta karta</div>
+            </div>
+
+            <!-- MARKAZ: ochiq karta -->
+            <div class="center-area">
+                <div class="open-card-container">
+                    <div class="open-card-label">🃏 OCHIQ KARTA</div>
+                    <div id="openCardSlot" style="margin-top: 10px;"></div>
+                </div>
+            </div>
+
+            <!-- O'YINCHI -->
+            <div class="card-panel">
+                <div class="panel-title">🧝 SIZ (Gozali)</div>
+                <div class="cards-container" id="playerCardsArea"></div>
+                <div style="text-align:center; margin-top:12px;">📦 <span id="playerCardCount">7</span> ta karta</div>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <button class="btn" id="drawCardBtn">📥 Karta olish</button>
+            <button class="btn" id="resetGameBtn">🔄 Yangi o‘yin</button>
+        </div>
+        <div class="message-area" id="globalMessage">🌟 Xush kelibsiz! Siz boshlaysiz. Omad!</div>
+    </div>
+</div>
+
+<script>
+    // -------------------- UNO FULL LOGIC --------------------
+    const COLORS = ["red", "green", "blue", "yellow"];
+    const NUMBER_VALUES = ["0","1","2","3","4","5","6","7","8","9"];
+    const ACTION_VALUES = ["+2","skip","reverse"];
+
+    // Karta yaratish
+    function createFullDeck() {
+        let deck = [];
+        // rangli kartalar
+        for (let color of COLORS) {
+            for (let num of NUMBER_VALUES) {
+                if (num === "0") deck.push({ color, value: "0", type: "number" });
+                else {
+                    deck.push({ color, value: num, type: "number" });
+                    deck.push({ color, value: num, type: "number" });
+                }
+            }
+            for (let act of ACTION_VALUES) {
+                deck.push({ color, value: act, type: "action" });
+                deck.push({ color, value: act, type: "action" });
+            }
+        }
+        // Wild kartalar
+        for (let i=0;i<4;i++) deck.push({ color: "wild", value: "wild", type: "wild" });
+        for (let i=0;i<4;i++) deck.push({ color: "wild", value: "wild+4", type: "wild" });
+        return shuffle(deck);
+    }
+
+    function shuffle(deck) {
+        for (let i=deck.length-1;i>0;i--) {
+            let j = Math.floor(Math.random()*(i+1));
+            [deck[i], deck[j]] = [deck[j], deck[i]];
+        }
+        return deck;
+    }
+
+    // O'yin global holati
+    let gameDeck = [];
+    let playerHand = [];
+    let botHand = [];
+    let openCard = null;
+    let currentTurn = "player";  // "player" yoki "bot"
+    let gameActive = true;
+    let drawStack = 0;           // +2 yoki +4 stacklari
+    let skipTurn = false;        // skip yoki reverse (2 player) effekti
+    let waitingForWildColor = false;
+    let pendingWildCallback = null;
+    let challengeActive = false;   // W+4 challenge uchun
+
+    // DOM
+    const playerContainer = document.getElementById("playerCardsArea");
+    const botContainer = document.getElementById("botCardsArea");
+    const openCardSlot = document.getElementById("openCardSlot");
+    const playerCountSpan = document.getElementById("playerCardCount");
+    const botCountSpan = document.getElementById("botCardCount");
+    const msgDiv = document.getElementById("globalMessage");
+    const drawBtn = document.getElementById("drawCardBtn");
+    const resetBtn = document.getElementById("resetGameBtn");
+
+    // Render kartani DOM element qilib
+    function createCardElement(card, isInteractive = false, onClickFn = null) {
+        const div = document.createElement("div");
+        div.className = "card";
+        if (card.color === "wild") div.classList.add("wild");
+        else div.classList.add(card.color);
+        
+        let displayText = "";
+        if (card.value === "wild") displayText = "🃏";
+        else if (card.value === "wild+4") displayText = "+4🃏";
+        else if (card.value === "+2") displayText = "+2";
+        else if (card.value === "skip") displayText = "⛔";
+        else if (card.value === "reverse") displayText = "🔄";
+        else displayText = card.value;
+        div.innerText = displayText;
+        
+        if (isInteractive && onClickFn) {
+            div.style.cursor = "pointer";
+            div.onclick = onClickFn;
+        }
+        return div;
+    }
+
+    // UI yangilash
+    function updateUI() {
+        // Player kartalari
+        playerContainer.innerHTML = "";
+        playerHand.forEach((card, idx) => {
+            const el = createCardElement(card, (gameActive && currentTurn === "player" && !waitingForWildColor && !challengeActive), () => tryPlayCard(idx, false));
+            playerContainer.appendChild(el);
+        });
+        playerCountSpan.innerText = playerHand.length;
+
+        // Bot kartalari (yashirin)
+        botContainer.innerHTML = "";
+        for (let i=0; i<botHand.length; i++) {
+            const back = document.createElement("div");
+            back.className = "card";
+            back.style.background = "repeating-linear-gradient(45deg, #2b2b2b, #2b2b2b 12px, #4a4a4a 12px, #4a4a4a 24px)";
+            back.style.border = "2px solid #ffb347";
+            back.innerText = "?";
+            back.style.color = "#f5cb8b";
+            back.style.fontSize = "2rem";
+            botContainer.appendChild(back);
+        }
+        botCountSpan.innerText = botHand.length;
+
+        // Ochiq karta
+        openCardSlot.innerHTML = "";
+        if (openCard) {
+            const openEl = createCardElement(openCard, false);
+            openEl.style.cursor = "default";
+            openEl.style.transform = "scale(1.05)";
+            openCardSlot.appendChild(openEl);
+        }
+
+        drawBtn.disabled = (!gameActive) || (currentTurn !== "player") || waitingForWildColor || challengeActive;
+        if (!gameActive) drawBtn.disabled = true;
+    }
+
+    // Kartani moslik tekshirish
+    function isMatch(card, topCard) {
+        if (card.type === "wild") return true;
+        if (topCard.color === "wild") return card.color === topCard.color;
+        return (card.color === topCard.color || card.value === topCard.value);
+    }
+
+    // Stack bilan tekshir (faqat + yoki +4 o'ynash mumkin)
+    function canPlayWithDrawStack(card) {
+        if (drawStack === 0) return true;
+        return (card.value === "+2" || card.value === "wild+4");
+    }
+
+    // Rang tanlash modal (o'yinchi uchun)
+    function chooseWildColor(callback) {
+        waitingForWildColor = true;
+        updateUI();
+        const modal = document.createElement("div");
+        modal.style.position = "fixed";
+        modal.style.top = "0"; modal.style.left = "0";
+        modal.style.width = "100%"; modal.style.height = "100%";
+        modal.style.background = "rgba(0,0,0,0.85)";
+        modal.style.display = "flex";
+        modal.style.justifyContent = "center";
+        modal.style.alignItems = "center";
+        modal.style.zIndex = "1000";
+        modal.style.backdropFilter = "blur(5px)";
+        
+        const box = document.createElement("div");
+        box.style.background = "#fff4e0";
+        box.style.padding = "35px";
+        box.style.borderRadius = "60px";
+        box.style.textAlign = "center";
+        box.style.boxShadow = "0 15px 35px black";
+        box.innerHTML = "<h2 style='margin-bottom:20px'>✨ Wild rangini tanlang ✨</h2>";
+        const divColors = document.createElement("div");
+        divColors.style.display = "flex";
+        divColors.style.gap = "15px";
+        divColors.style.justifyContent = "center";
+        divColors.style.flexWrap = "wrap";
+        for (let col of COLORS) {
+            const btn = document.createElement("button");
+            btn.innerText = col.toUpperCase();
+            btn.style.background = col;
+            btn.style.padding = "12px 24px";
+            btn.style.border = "none";
+            btn.style.borderRadius = "50px";
+            btn.style.fontWeight = "bold";
+            btn.style.fontSize = "1.2rem";
+            btn.style.cursor = "pointer";
+            btn.style.color = (col === "yellow") ? "black" : "white";
+            btn.onclick = () => {
+                document.body.removeChild(modal);
+                waitingForWildColor = false;
+                callback(col);
+                updateUI();
+                if (currentTurn === "bot" && gameActive) setTimeout(botPlay, 400);
+            };
+            divColors.appendChild(btn);
+        }
+        box.appendChild(divColors);
+        modal.appendChild(box);
+        document.body.appendChild(modal);
+    }
+
+    // +4 challenge qilish (o'yinchi botga qarshi)
+    function wild4Challenge(playedByBot, callback) {
+        challengeActive = true;
+        updateUI();
+        const modal = document.createElement("div");
+        modal.style.position = "fixed";
+        modal.style.top = "0"; modal.style.left = "0";
+        modal.style.width = "100%"; modal.style.height = "100%";
+        modal.style.background = "rgba(0,0,0,0.9)";
+        modal.style.display = "flex";
+        modal.style.justifyContent = "center";
+        modal.style.alignItems = "center";
+        modal.style.zIndex = "1000";
+        
+        const box = document.createElement("div");
+        box.style.background = "#f7d44a";
+        box.style.padding = "30px";
+        box.style.borderRadius = "50px";
+        box.style.textAlign = "center";
+        box.innerHTML = `<h3>⚠️ Wild Draw 4 Challengi!</h3><p>${playedByBot ? "Bot +4 qo'ydi. Siz challenge qilasizmi?" : "Siz +4 qo'ydingiz, bot challenge qilmoqchi?"}</p>`;
+        if (!playedByBot) {
+            // bot challenge qiladi, bu yerda callback true/false bilan chaqiriladi (soddalashtirilgan: bot tasodifan 50% challenge)
+            let botChallenges = Math.random() < 0.5;
+            document.body.removeChild(modal);
+            challengeActive = false;
+            callback(botChallenges);
+            if (currentTurn === "bot" && gameActive) setTimeout(botPlay, 300);
+            return;
+        }
+        const yesBtn = document.createElement("button");
+        yesBtn.innerText = "✅ Ha, challenge!";
+        yesBtn.style.margin = "10px";
+        yesBtn.style.padding = "10px 25px";
+        yesBtn.onclick = () => {
+            document.body.removeChild(modal);
+            challengeActive = false;
+            callback(true);
+            if (currentTurn === "bot") setTimeout(botPlay, 300);
+        };
+        const noBtn = document.createElement("button");
+        noBtn.innerText = "❌ Yo'q, qabul qilaman";
+        noBtn.onclick = () => {
+            document.body.removeChild(modal);
+            challengeActive = false;
+            callback(false);
+            if (currentTurn === "bot") setTimeout(botPlay, 300);
+        };
+        box.appendChild(yesBtn);
+        box.appendChild(noBtn);
+        modal.appendChild(box);
+        document.body.appendChild(modal);
+    }
+
+    // Kartani o'ynash
+    function tryPlayCard(index, isBot) {
+        if (!gameActive) return false;
+        if (isBot && currentTurn !== "bot") return false;
+        if (!isBot && currentTurn !== "player") return false;
+        if (waitingForWildColor || challengeActive) return false;
+        
+        const hand = isBot ? botHand : playerHand;
+        const card = hand[index];
+        if (!isMatch(card, openCard)) { 
+            if(!isBot) msgDiv.innerText = "❌ Bu karta mos emas!";
+            return false; 
+        }
+        if (!canPlayWithDrawStack(card)) {
+            if(!isBot) msgDiv.innerText = `❗ ${drawStack} ta stack bor, faqat + karta o'ynay olarsiz!`;
+            return false;
+        }
+        
+        // o'ynaymiz
+        hand.splice(index, 1);
+        const oldOpen = openCard;
+        openCard = { ...card };
+        
+        // Wild rang tanlash yoki challenge
+        if (card.value === "wild" || card.value === "wild+4") {
+            const isWild4 = (card.value === "wild+4");
+            const afterColorSelect = (chosenColor) => {
+                openCard.color = chosenColor;
+                msgDiv.innerText = isBot ? `🤖 Wild rang tanladi: ${chosenColor}` : `Siz wild rang tanladingiz: ${chosenColor}`;
+                applyCardEffect(card, isBot, isWild4);
+            };
+            if (isBot) {
+                let randCol = COLORS[Math.floor(Math.random()*COLORS.length)];
+                afterColorSelect(randCol);
+            } else {
+                chooseWildColor(afterColorSelect);
+                updateUI();
+                return true;
+            }
+        } else {
+            applyCardEffect(card, isBot, false);
+        }
+        updateUI();
+        return true;
+    }
+    
+    function applyCardEffect(card, isBot, isWild4) {
+        // Effektlar
+        if (card.type === "action") {
+            if (card.value === "+2") {
+                drawStack += 2;
+                msgDiv.innerText = `➕ +2 stack! Hozirgi stack: ${drawStack}`;
+                endTurnAfterAction(isBot);
+                return;
+            }
+            else if (card.value === "skip") {
+                skipTurn = true;
+                msgDiv.innerText = `⏭️ ${isBot ? "Bot" : "Siz"} navbatni o'tkazdi!`;
+                endTurnAfterAction(isBot);
+                return;
+            }
+            else if (card.value === "reverse") {
+                skipTurn = true;
+                msgDiv.innerText = `🔄 Navbat o'tkazildi (2 o'yinchi)`;
+                endTurnAfterAction(isBot);
+                return;
+            }
+        }
+        else if (card.type === "wild" && isWild4) {
+            drawStack += 4;
+            msgDiv.innerText = `🔥 +4 qo'shildi! Jami stack: ${drawStack}`;
+            // Challange mexanikasi: agar isBot bo'lsa, o'yinchi challenge qilishi mumkin
+            if (!isBot) {
+                // o'yinchi +4 qo'ydi, bot challenge qilishi mumkin (sodda AI)
+                wild4Challenge(false, (challenge) => {
+                    if (challenge) {
+                        let hasValid = playerHand.some(c => isMatch(c, { color: openCard.color, value: openCard.value, type: "number" }));
+                        if (!hasValid) {
+                            // challenge fail: o'yinchi +4 ni qaytarib olib +4 ta olishi kerak (sodda: stack +=4)
+                            msgDiv.innerText = "❌ Challenge muvaffaqiyatsiz! Siz 4 ta karta olasiz!";
+                            for(let i=0;i<4;i++) {
+                                if(!gameDeck.length) gameDeck = createFullDeck();
+                                playerHand.push(gameDeck.pop());
+                            }
+                            drawStack -= 4;
+                            updateUI();
+                        } else {
+                            msgDiv.innerText = "✅ Challenge yutdi! Bot 4 ta karta oladi!";
+                            for(let i=0;i<4;i++) {
+                                if(!gameDeck.length) gameDeck = createFullDeck();
+                                botHand.push(gameDeck.pop());
+                            }
+                            drawStack -= 4;
+                            updateUI();
+                        }
+                    }
+                    endTurnAfterAction(isBot);
+                });
+                return;
+            } else {
+                // Bot +4 qo'ydi -> o'yinchi challenge qilishi mumkin
+                wild4Challenge(true, (challenge) => {
+                    if (challenge) {
+                        let botHasValid = botHand.some(c => isMatch(c, { color: openCard.color, value: openCard.value }));
+                        if (!botHasValid) {
+                            msgDiv.innerText = "🎉 Siz challenge yutdingiz! Bot 4 ta oladi!";
+                            for(let i=0;i<4;i++) {
+                                if(!gameDeck.length) gameDeck = createFullDeck();
+                                botHand.push(gameDeck.pop());
+                            }
+                            drawStack -= 4;
+                        } else {
+                            msgDiv.innerText = "💔 Challenge yutqazdingiz! Siz 4 ta olasiz!";
+                            for(let i=0;i<4;i++) {
+                                if(!gameDeck.length) gameDeck = createFullDeck();
+                                playerHand.push(gameDeck.pop());
+                            }
+                            drawStack -= 4;
+                        }
+                    }
+                    endTurnAfterAction(isBot);
+                });
+                return;
+            }
+        }
+        // oddiy raqam yoki action bajarildi
+        endTurnAfterAction(isBot);
+    }
+    
+    function endTurnAfterAction(isBot) {
+        // UNO holati
+        if (playerHand.length === 0) { gameActive = false; msgDiv.innerText = "🏆 SIZ YUTDINGIZ! SHARQ GOZALI 🏆"; updateUI(); return; }
+        if (botHand.length === 0) { gameActive = false; msgDiv.innerText = "🤖 Bot yutdi. Qayta uruning!"; updateUI(); return; }
+        
+        // stack yig'ish keyingi o'yinchiga
+        if (drawStack > 0) {
+            let receiver = currentTurn === "player" ? "bot" : "player";
+            let count = drawStack;
+            drawStack = 0;
+            let handRef = (receiver === "player") ? playerHand : botHand;
+            for (let i=0;i<count;i++) {
+                if (!gameDeck.length) gameDeck = createFullDeck();
+                handRef.push(gameDeck.pop());
+            }
+            msgDiv.innerText = `${receiver === "player" ? "Siz" : "Bot"} ${count} ta karta oldi! Stack tozalandi.`;
+            currentTurn = (receiver === "player") ? "player" : "bot";
+            updateUI();
+            if (gameActive && currentTurn === "bot") setTimeout(botPlay, 700);
+            return;
+        }
+        
+        if (skipTurn) {
+            skipTurn = false;
+            // navbatni o'zgartirmaymiz, chunki skip effect avtomatik o'tkazadi
+            // lekin currentTurn allaqachon keyingi bo'lishi kerak? Biz bu yerda o'zgartirish qilamiz
+            currentTurn = (currentTurn === "player") ? "bot" : "player";
+        } else {
+            currentTurn = (currentTurn === "player") ? "bot" : "player";
+        }
+        
+        updateUI();
+        if (gameActive && currentTurn === "bot") setTimeout(botPlay, 600);
+    }
+    
+    // Bot o'yini
+    function botPlay() {
+        if (!gameActive || currentTurn !== "bot" || waitingForWildColor || challengeActive) return;
+        for (let i=0;i<botHand.length;i++) {
+            if (isMatch(botHand[i], openCard) && canPlayWithDrawStack(botHand[i])) {
+                tryPlayCard(i, true);
+                return;
+            }
+        }
+        // karta olish
+        if (!gameDeck.length) gameDeck = createFullDeck();
+        botHand.push(gameDeck.pop());
+        msgDiv.innerText = "🤖 Bot 1 karta oldi!";
+        currentTurn = "player";
+        updateUI();
+        if (gameActive && currentTurn === "player") msgDiv.innerText = "🎴 Sizning navbatingiz!";
+    }
+    
+    // Player karta olish
+    function playerDraw() {
+        if (!gameActive || currentTurn !== "player" || waitingForWildColor || challengeActive) return;
+        if (!gameDeck.length) gameDeck = createFullDeck();
+        playerHand.push(gameDeck.pop());
+        msgDiv.innerText = "📥 Siz 1 karta oldingiz! Navbat botga o'tdi.";
+        currentTurn = "bot";
+        updateUI();
+        if (gameActive && currentTurn === "bot") setTimeout(botPlay, 500);
+    }
+    
+    function resetGame() {
+        gameDeck = createFullDeck();
+        playerHand = [];
+        botHand = [];
+        for(let i=0;i<7;i++) {
+            playerHand.push(gameDeck.pop());
+            botHand.push(gameDeck.pop());
+        }
+        openCard = gameDeck.pop();
+        while(openCard.type === "wild") openCard = gameDeck.pop();
+        currentTurn = "player";
+        gameActive = true;
+        drawStack = 0;
+        skipTurn = false;
+        waitingForWildColor = false;
+        challengeActive = false;
+        msgDiv.innerText = "🔄 Yangi o‘yin! Siz boshlaysiz. Omad!";
+        updateUI();
+    }
+    
+    drawBtn.onclick = playerDraw;
+    resetBtn.onclick = resetGame;
+    resetGame();
+</script>
+</body>
+</html>
